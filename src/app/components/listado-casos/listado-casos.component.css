@@ -1,0 +1,29 @@
+.acciones-cabecera { display: flex; gap: var(--esp-2); flex-wrap: wrap; }
+
+.filtros {
+  display: grid;
+  grid-template-columns: 2fr 1fr 1fr 1fr auto;
+  gap: var(--esp-4);
+  align-items: end;
+  margin-bottom: var(--esp-6);
+}
+.aviso { margin-bottom: var(--esp-4); }
+
+.card__imagen--mini { aspect-ratio: auto; height: 110px; font-size: 3.5rem; }
+.card__titulo h3 { margin: 0; }
+.card__descripcion {
+  font-size: var(--texto-sm);
+  color: var(--color-texto-suave);
+  background: var(--color-fondo);
+  border-radius: var(--radio-sm);
+  padding: var(--esp-2) var(--esp-3);
+}
+.estado-label { margin-top: var(--esp-2); font-size: var(--texto-sm); }
+.form-control--sm { min-height: 38px; padding-block: var(--esp-1); }
+.card--procesando { opacity: 0.6; pointer-events: none; }
+
+@media (max-width: 768px) {
+  .filtros { grid-template-columns: 1fr 1fr; }
+  .filtros .form-grupo:first-child { grid-column: 1 / -1; }
+  .filtros__limpiar { grid-column: 1 / -1; }
+}

@@ -1,0 +1,73 @@
+.barra {
+  position: sticky;
+  top: 0;
+  z-index: 20;
+  background: var(--color-primario-oscuro);
+  color: #fff;
+  box-shadow: var(--sombra-md);
+}
+.barra__fila {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--esp-4);
+  min-height: 68px;
+}
+.marca {
+  display: flex;
+  align-items: center;
+  gap: var(--esp-3);
+  color: #fff;
+  text-decoration: none;
+}
+.marca__icono {
+  font-size: 1.8rem;
+  background: var(--color-secundario);
+  width: 44px; height: 44px;
+  border-radius: 50%;
+  display: grid; place-items: center;
+}
+.marca strong { display: block; font-family: var(--fuente-titulos); font-size: 1.25rem; }
+.marca small  { display: block; font-size: var(--texto-xs); opacity: 0.85; }
+
+.menu { display: flex; gap: var(--esp-2); align-items: center; }
+.menu a {
+  color: #fff;
+  text-decoration: none;
+  padding: var(--esp-2) var(--esp-4);
+  border-radius: var(--radio-pill);
+  font-weight: var(--peso-semibold);
+  font-size: var(--texto-sm);
+  transition: background-color var(--transicion);
+}
+.menu a:hover { background: rgba(255, 255, 255, 0.12); }
+.menu a.activo { background: rgba(255, 255, 255, 0.22); }
+.menu a.menu__cta { background: var(--color-secundario); color: var(--color-texto); }
+.menu a.menu__cta:hover, .menu a.menu__cta.activo { background: var(--color-secundario-oscuro); color: #fff; }
+
+.barra__toggle {
+  display: none;
+  background: transparent;
+  border: 2px solid rgba(255, 255, 255, 0.5);
+  color: #fff;
+  font-size: 1.4rem;
+  width: 44px; height: 44px;
+  border-radius: var(--radio-md);
+  cursor: pointer;
+}
+
+/* Celular: el menú se despliega debajo de la barra */
+@media (max-width: 768px) {
+  .barra__toggle { display: inline-grid; place-items: center; }
+  .barra__fila { flex-wrap: wrap; }
+  .menu {
+    display: none;
+    flex-direction: column;
+    align-items: stretch;
+    width: 100%;
+    padding-bottom: var(--esp-4);
+  }
+  .menu--abierto { display: flex; }
+  .menu a { text-align: center; padding: var(--esp-3); }
+  .marca small { display: none; }
+}

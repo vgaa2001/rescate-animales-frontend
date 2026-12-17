@@ -1,0 +1,116 @@
+<section class="bienvenida-dash">
+  <div>
+    <h1>Panel de rescates</h1>
+    <p>Resumen en tiempo real de los casos registrados en la base de datos.</p>
+  </div>
+  <a routerLink="/registrar" class="btn btn--secundario">➕ Registrar rescate</a>
+</section>
+
+@if (cargando()) {
+  <p class="cargando">Cargando datos del servidor…</p>
+} @else if (error()) {
+  <div class="alerta alerta--error pila">
+    <span>{{ error() }}</span>
+    <button type="button" class="btn btn--sm btn--contorno" (click)="cargar()">Reintentar</button>
+  </div>
+} @else {
+  <!-- Indicadores -->
+  <div class="indicadores">
+    <article class="indicador">
+      <span class="indicador__icono" aria-hidden="true">🐾</span>
+      <span class="indicador__valor">{{ total() }}</span>
+      <span class="indicador__texto">Casos registrados</span>
+    </article>
+    <article class="indicador indicador--alerta">
+      <span class="indicador__icono" aria-hidden="true">🚨</span>
+      <span class="indicador__valor">{{ urgentes().length }}</span>
+      <span class="indicador__texto">Urgencia alta</span>
+    </article>
+    <article class="indicador indicador--proceso">
+      <span class="indicador__icono" aria-hidden="true">🩺</span>
+      <span class="indicador__valor">{{ enTratamiento() }}</span>
+      <span class="indicador__texto">En tratamiento</span>
+    </article>
+    <article class="indicador indicador--exito">
+      <span class="indicador__icono" aria-hidden="true">🏡</span>
+      <span class="indicador__valor">{{ adoptados() }}</span>
+      <span class="indicador__texto">Adoptados</span>
+    </article>
+  </div>
+
+  <div class="columnas-dash">
+    <!-- Casos por estado -->
+    <section class="panel">
+      <h2>Casos por estado</h2>
+      <ul class="barras">
+        @for (item of porEstado(); track item.estado) {
+          <li>
+            <span class="barras__etiqueta"><span class="badge" [class]="claseEstado(item.estado)">{{ item.estado }}</span></span>
+            <span class="barras__pista"><span class="barras__relleno" [style.width.%]="porcentaje(item.cantidad)"></span></span>
+            <strong class="barras__numero">{{ item.cantidad }}</strong>
+          </li>
+        }
+      </ul>
+    </section>
+
+    <!-- Casos por categoría -->
+    <section class="panel">
+      <h2>Casos por categoría</h2>
+      <ul class="especies">
+        @for (item of porCategoria(); track item.categoria) {
+          <li>
+            <span class="especies__icono" aria-hidden="true">{{ iconoCategoria(item.categoria) }}</span>
+            <strong>{{ item.cantidad }}</strong>
+            <span>{{ item.categoria }}</span>
+          </li>
+        }
+      </ul>
+    </section>
+  </div>
+
+  <!-- Urgentes -->
+  @if (urgentes().length) {
+    <section class="panel panel--urgente">
+      <h2>🚨 Urgencia alta: requieren atención inmediata</h2>
+      <ul class="lista-simple">
+        @for (r of urgentes(); track r._id) {
+          <li>
+            <span>{{ iconoCategoria(r.categoria) }} <strong>{{ r.titulo }}</strong>{{ r.ubicacion?.ciudad ? ' · ' + r.ubicacion?.ciudad : '' }}</span>
+            <span class="badge" [class]="claseEstado(r.estado)">{{ r.estado }}</span>
+          </li>
+        }
+      </ul>
+    </section>
+  }
+
+  <!-- Recientes -->
+  <section class="panel">
+    <div class="panel__cabecera">
+      <h2>Últimos casos registrados</h2>
+      <a routerLink="/casos" class="btn btn--sm btn--contorno">Ver todos</a>
+    </div>
+    @if (recientes().length) {
+      <div class="tabla-responsive">
+        <table class="tabla">
+          <thead>
+            <tr><th>Caso</th><th>Categoría</th><th>Ciudad</th><th>Urgencia</th><th>Estado</th><th>Fecha</th></tr>
+          </thead>
+          <tbody>
+            @for (r of recientes(); track r._id) {
+              <tr>
+                <td data-label="Caso"><strong>{{ r.titulo }}</strong></td>
+                <td data-label="Categoría">{{ iconoCategoria(r.categoria) }} {{ r.categoria }}</td>
+                <td data-label="Ciudad">{{ r.ubicacion?.ciudad || '—' }}</td>
+                <td data-label="Urgencia"><span class="badge" [class]="claseUrgencia(r.urgencia)">{{ r.urgencia }}</span></td>
+                <td data-label="Estado"><span class="badge" [class]="claseEstado(r.estado)">{{ r.estado }}</span></td>
+                <td data-label="Fecha">{{ r.fechaRescate | date: 'dd/MM/yyyy' }}</td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    } @else {
+      <div class="vacio"><span>🐾</span>Todavía no hay rescates. ¡Registra el primero!</div>
+    }
+  </section>
+}

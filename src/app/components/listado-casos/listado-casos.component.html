@@ -1,0 +1,105 @@
+<div class="encabezado-vista">
+  <div>
+    <h1>📋 Casos de rescate</h1>
+    <p>{{ filtrados().length }} de {{ rescates().length }} casos</p>
+  </div>
+  <div class="acciones-cabecera">
+    <button type="button" class="btn btn--contorno btn--sm" (click)="cargar()">🔄 Actualizar</button>
+    <a routerLink="/registrar" class="btn btn--secundario btn--sm">➕ Nuevo rescate</a>
+  </div>
+</div>
+
+<!-- Filtros -->
+<section class="panel filtros" aria-label="Filtros">
+  <div class="form-grupo">
+    <label class="form-label" for="buscar">Buscar</label>
+    <input id="buscar" type="search" class="form-control" placeholder="Título, nombre o ciudad"
+      [ngModel]="busqueda()" (ngModelChange)="busqueda.set($event)">
+  </div>
+  <div class="form-grupo">
+    <label class="form-label" for="f-estado">Estado</label>
+    <select id="f-estado" class="form-control" [ngModel]="filtroEstado()" (ngModelChange)="filtroEstado.set($event)">
+      <option value="">Todos</option>
+      @for (e of estados; track e) { <option [value]="e">{{ e }}</option> }
+    </select>
+  </div>
+  <div class="form-grupo">
+    <label class="form-label" for="f-categoria">Categoría</label>
+    <select id="f-categoria" class="form-control" [ngModel]="filtroCategoria()" (ngModelChange)="filtroCategoria.set($event)">
+      <option value="">Todas</option>
+      @for (c of categorias; track c) { <option [value]="c">{{ c }}</option> }
+    </select>
+  </div>
+  <div class="form-grupo">
+    <label class="form-label" for="f-urgencia">Urgencia</label>
+    <select id="f-urgencia" class="form-control" [ngModel]="filtroUrgencia()" (ngModelChange)="filtroUrgencia.set($event)">
+      <option value="">Todas</option>
+      @for (u of urgencias; track u) { <option [value]="u">{{ u }}</option> }
+    </select>
+  </div>
+  <button type="button" class="btn btn--sm btn--contorno filtros__limpiar" (click)="limpiarFiltros()">Limpiar</button>
+</section>
+
+@if (aviso()) { <div class="alerta alerta--exito aviso" role="status">{{ aviso() }}</div> }
+@if (error()) {
+  <div class="alerta alerta--error aviso pila">
+    <span>{{ error() }}</span>
+    <button type="button" class="btn btn--sm btn--contorno" (click)="cargar()">Reintentar</button>
+  </div>
+}
+
+@if (cargando()) {
+  <p class="cargando">Cargando casos…</p>
+} @else if (!filtrados().length && !error()) {
+  <div class="panel vacio">
+    <span>🔍</span>
+    @if (rescates().length) { No hay casos que coincidan con los filtros. } @else { Aún no hay rescates registrados. }
+  </div>
+} @else {
+  <div class="rejilla">
+    @for (r of filtrados(); track r._id) {
+      <article class="card" [class.card--urgente]="r.urgencia === 'Alta'" [class.card--procesando]="procesando() === r._id">
+        <div class="card__imagen card__imagen--mini"
+          [class.card__imagen--perro]="r.categoria === 'Perro'"
+          [class.card__imagen--gato]="r.categoria === 'Gato'"
+          [class.card__imagen--otro]="r.categoria === 'Silvestre'"
+          aria-hidden="true">{{ iconoCategoria(r.categoria) }}</div>
+
+        <div class="card__cuerpo">
+          <div class="card__titulo">
+            <h3>{{ r.titulo }}</h3>
+          </div>
+          <div class="card__etiquetas">
+            <span class="badge" [class]="claseUrgencia(r.urgencia)">Urgencia {{ r.urgencia }}</span>
+            <span class="badge" [class]="claseEstado(r.estado)">{{ r.estado }}</span>
+          </div>
+          <ul class="card__datos">
+            <li><strong>Categoría:</strong> {{ r.categoria }}{{ r.nombreAnimal ? ' · ' + r.nombreAnimal : '' }}{{ r.raza ? ' (' + r.raza + ')' : '' }}</li>
+            @if (r.edadAproximada !== undefined && r.edadAproximada !== null) {
+              <li><strong>Edad:</strong> {{ r.edadAproximada }} {{ r.edadAproximada === 1 ? 'año' : 'años' }} · {{ r.sexo }}</li>
+            }
+            @if (r.ubicacion?.ciudad || r.ubicacion?.direccion) {
+              <li><strong>Ubicación:</strong> {{ r.ubicacion?.direccion }}{{ r.ubicacion?.direccion && r.ubicacion?.ciudad ? ', ' : '' }}{{ r.ubicacion?.ciudad }}</li>
+            }
+            @if (r.reportadoPor?.nombre) {
+              <li><strong>Reportó:</strong> {{ r.reportadoPor?.nombre }}{{ r.reportadoPor?.telefono ? ' · ' + r.reportadoPor?.telefono : '' }}</li>
+            }
+            <li><strong>Fecha:</strong> {{ r.fechaRescate | date: 'dd/MM/yyyy HH:mm' }}</li>
+          </ul>
+          @if (r.descripcion) { <p class="card__descripcion">{{ r.descripcion }}</p> }
+
+          <label class="form-label estado-label" [attr.for]="'estado-' + r._id">Actualizar estado</label>
+          <select [id]="'estado-' + r._id" class="form-control form-control--sm" [ngModel]="r.estado"
+            (ngModelChange)="cambiarEstado(r, $event)" [disabled]="procesando() === r._id">
+            @for (e of estados; track e) { <option [value]="e">{{ e }}</option> }
+          </select>
+        </div>
+
+        <div class="card__pie">
+          <a class="btn btn--sm btn--contorno" [routerLink]="['/editar', r._id]">✏️ Editar</a>
+          <button type="button" class="btn btn--sm btn--peligro" (click)="eliminar(r)" [disabled]="procesando() === r._id">🗑️ Eliminar</button>
+        </div>
+      </article>
+    }
+  </div>
+}

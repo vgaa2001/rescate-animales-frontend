@@ -1,0 +1,123 @@
+<div class="encabezado-vista">
+  <div>
+    <h1>{{ idEdicion() ? '✏️ Editar rescate' : '➕ Registrar nuevo rescate' }}</h1>
+    <p>Los campos con <span class="requerido">*</span> son obligatorios.</p>
+  </div>
+  <a routerLink="/casos" class="btn btn--contorno btn--sm">← Volver a casos</a>
+</div>
+
+@if (cargando()) {
+  <p class="cargando">Cargando datos del rescate…</p>
+} @else {
+  <form class="panel" [formGroup]="formulario" (ngSubmit)="guardar()" novalidate>
+    <div class="formulario-grid">
+
+      <fieldset class="form-seccion">
+        <legend>📋 Datos del caso</legend>
+        <div class="formulario-grid">
+          <div class="form-grupo form-grupo--completo">
+            <label class="form-label form-label--requerido" for="titulo">Título del caso</label>
+            <input id="titulo" class="form-control" formControlName="titulo" maxlength="100" placeholder="Ej. Perro herido en la vía">
+            @if (invalido('titulo')) { <p class="form-error">El título es obligatorio (máx. 100 caracteres).</p> }
+          </div>
+          <div class="form-grupo">
+            <label class="form-label form-label--requerido" for="categoria">Categoría</label>
+            <select id="categoria" class="form-control" formControlName="categoria">
+              @for (c of categorias; track c) { <option [value]="c">{{ c }}</option> }
+            </select>
+          </div>
+          <div class="form-grupo">
+            <label class="form-label form-label--requerido" for="urgencia">Urgencia</label>
+            <select id="urgencia" class="form-control" formControlName="urgencia">
+              @for (u of urgencias; track u) { <option [value]="u">{{ u }}</option> }
+            </select>
+          </div>
+          <div class="form-grupo">
+            <label class="form-label" for="estado">Estado</label>
+            <select id="estado" class="form-control" formControlName="estado">
+              @for (e of estados; track e) { <option [value]="e">{{ e }}</option> }
+            </select>
+          </div>
+          <div class="form-grupo form-grupo--completo">
+            <label class="form-label" for="descripcion">Descripción</label>
+            <textarea id="descripcion" rows="3" class="form-control" formControlName="descripcion" maxlength="500"
+              placeholder="¿En qué condiciones se encontró al animal?"></textarea>
+            @if (invalido('descripcion')) { <p class="form-error">Máximo 500 caracteres.</p> }
+          </div>
+        </div>
+      </fieldset>
+
+      <fieldset class="form-seccion">
+        <legend>🐾 Datos del animal (opcional)</legend>
+        <div class="formulario-grid">
+          <div class="form-grupo">
+            <label class="form-label" for="nombreAnimal">Nombre</label>
+            <input id="nombreAnimal" class="form-control" formControlName="nombreAnimal" maxlength="60" placeholder="Ej. Firulais">
+          </div>
+          <div class="form-grupo">
+            <label class="form-label" for="raza">Raza</label>
+            <input id="raza" class="form-control" formControlName="raza" placeholder="Ej. Mestizo">
+          </div>
+          <div class="form-grupo">
+            <label class="form-label" for="sexo">Sexo</label>
+            <select id="sexo" class="form-control" formControlName="sexo">
+              @for (s of sexos; track s) { <option [value]="s">{{ s }}</option> }
+            </select>
+          </div>
+          <div class="form-grupo">
+            <label class="form-label" for="edad">Edad aproximada (años)</label>
+            <input id="edad" type="number" min="0" max="30" class="form-control" formControlName="edadAproximada">
+            @if (invalido('edadAproximada')) { <p class="form-error">La edad debe estar entre 0 y 30.</p> }
+          </div>
+        </div>
+      </fieldset>
+
+      <fieldset class="form-seccion" formGroupName="ubicacion">
+        <legend>📍 Ubicación (opcional)</legend>
+        <div class="formulario-grid">
+          <div class="form-grupo">
+            <label class="form-label" for="direccion">Dirección</label>
+            <input id="direccion" class="form-control" formControlName="direccion" placeholder="Ej. Av. Manabí y Olmedo">
+          </div>
+          <div class="form-grupo">
+            <label class="form-label" for="ciudad">Ciudad</label>
+            <input id="ciudad" class="form-control" formControlName="ciudad" placeholder="Ej. Portoviejo">
+          </div>
+        </div>
+      </fieldset>
+
+      <fieldset class="form-seccion" formGroupName="reportadoPor">
+        <legend>👤 Persona que reporta (opcional)</legend>
+        <div class="formulario-grid">
+          <div class="form-grupo form-grupo--completo">
+            <label class="form-label" for="reporta">Nombre</label>
+            <input id="reporta" class="form-control" formControlName="nombre" placeholder="Nombre y apellido">
+          </div>
+          <div class="form-grupo">
+            <label class="form-label" for="telefono">Teléfono</label>
+            <input id="telefono" type="tel" class="form-control" formControlName="telefono" placeholder="0991234567">
+            @if (invalido('reportadoPor.telefono')) { <p class="form-error">Teléfono no válido (7 a 15 dígitos).</p> }
+          </div>
+          <div class="form-grupo">
+            <label class="form-label" for="email">Correo</label>
+            <input id="email" type="email" class="form-control" formControlName="email" placeholder="correo@ejemplo.com">
+            @if (invalido('reportadoPor.email')) { <p class="form-error">Correo no válido.</p> }
+          </div>
+        </div>
+      </fieldset>
+    </div>
+
+    @if (mensaje(); as m) {
+      <div class="alerta" [class.alerta--exito]="m.tipo === 'exito'" [class.alerta--error]="m.tipo === 'error'" role="status">
+        {{ m.texto }}
+      </div>
+    }
+
+    <div class="form-acciones">
+      <a routerLink="/casos" class="btn btn--contorno">Cancelar</a>
+      <button type="submit" class="btn btn--primario" [disabled]="guardando()">
+        {{ guardando() ? 'Guardando…' : (idEdicion() ? 'Guardar cambios' : 'Registrar rescate') }}
+      </button>
+    </div>
+  </form>
+}

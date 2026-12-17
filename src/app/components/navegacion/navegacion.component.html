@@ -1,0 +1,27 @@
+<header class="barra">
+  <div class="contenedor barra__fila">
+    <a routerLink="/" class="marca" (click)="cerrarMenu()">
+      <span class="marca__icono" aria-hidden="true">🐾</span>
+      <span>
+        <strong>RescatApp</strong>
+        <small>Control de Rescate de Animales</small>
+      </span>
+    </a>
+
+    <button
+      type="button"
+      class="barra__toggle"
+      [attr.aria-expanded]="menuAbierto()"
+      aria-controls="menu-principal"
+      (click)="alternarMenu()">
+      <span class="sr-only">Abrir menú</span>
+      <span aria-hidden="true">{{ menuAbierto() ? '✕' : '☰' }}</span>
+    </button>
+
+    <nav id="menu-principal" class="menu" [class.menu--abierto]="menuAbierto()" aria-label="Principal">
+      <a routerLink="/" routerLinkActive="activo" [routerLinkActiveOptions]="{ exact: true }" (click)="cerrarMenu()">📊 Dashboard</a>
+      <a routerLink="/casos" routerLinkActive="activo" (click)="cerrarMenu()">📋 Casos</a>
+      <a routerLink="/registrar" routerLinkActive="activo" class="menu__cta" (click)="cerrarMenu()">➕ Registrar rescate</a>
+    </nav>
+  </div>
+</header>

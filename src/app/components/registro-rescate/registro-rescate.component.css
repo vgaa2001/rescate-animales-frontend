@@ -1,0 +1,6 @@
+.requerido { color: var(--color-error); font-weight: var(--peso-bold); }
+form.panel { display: grid; gap: var(--esp-6); }
+.form-acciones { display: flex; justify-content: flex-end; gap: var(--esp-3); flex-wrap: wrap; }
+@media (max-width: 480px) {
+  .form-acciones > .btn { flex: 1; }
+}
